@@ -121,7 +121,7 @@ def build(source, output):
         canvas.saveState()
         canvas.setFont(font, 8)
         canvas.setFillColor(colors.HexColor('#586777'))
-        canvas.drawString(22 * mm, 12 * mm, '25 组 · RoTE / ReChorus CPU 复现')
+        canvas.drawString(22 * mm, 12 * mm, '40 组 · RoTE / ReChorus CPU 复现')
         canvas.drawRightString(A4[0] - 22 * mm, 12 * mm, str(document.page))
         canvas.restoreState()
 
