@@ -13,7 +13,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether,
+from reportlab.platypus import (BaseDocTemplate, Frame, Image, KeepTogether,
                                 PageTemplate, Paragraph, Spacer, Table,
                                 TableStyle)
 
@@ -44,6 +44,9 @@ def styles(font):
                                splitLongWords=False, wordWrap='CJK'),
         'table': ParagraphStyle('table', fontName=font, fontSize=8.2,
                                 leading=12, wordWrap='CJK'),
+        'caption': ParagraphStyle('caption', fontName=font, fontSize=9,
+                                  leading=14, alignment=TA_CENTER,
+                                  spaceAfter=10, wordWrap='CJK'),
     }
 
 
@@ -71,6 +74,27 @@ def build(source, output):
         line = lines[i].strip()
         if not line:
             i += 1
+            continue
+        match = re.fullmatch(r'!\[([^]]*)\]\(([^)]+)\)', line)
+        if match:
+            image_path = Path(source).parent / match.group(2)
+            if not image_path.is_file():
+                raise FileNotFoundError(image_path)
+            from PIL import Image as PILImage
+            with PILImage.open(image_path) as picture:
+                width, height = picture.size
+            max_width, max_height = A4[0] - 44 * mm, 115 * mm
+            scale = min(max_width / width, max_height / height)
+            illustration = Image(str(image_path), width=width * scale,
+                                 height=height * scale, hAlign='CENTER')
+            group = [illustration]
+            i += 1
+            while i < len(lines) and not lines[i].strip():
+                i += 1
+            if i < len(lines) and re.match(r'^图\s*\d+[：:]', lines[i].strip()):
+                group.append(Paragraph(render_text(lines[i].strip()), style['caption']))
+                i += 1
+            flow.append(KeepTogether(group))
             continue
         if line.startswith('|'):
             rows = []
@@ -105,6 +129,8 @@ def build(source, output):
             flow.append(Paragraph(render_text(line[3:]), style['heading']))
         elif i == 2 and '组' in line:
             flow.append(Paragraph(render_text(line), style['byline']))
+        elif re.match(r'^图\s*\d+[：:]', line):
+            flow.append(Paragraph(render_text(line), style['caption']))
         else:
             flow.append(Paragraph(render_text(line), style['body']))
         i += 1

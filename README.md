@@ -12,6 +12,7 @@
 - `scripts/audit_data.py`：检查分割、时间、ID 和候选列表。
 - `scripts/run_cpu_experiments.py`：单轮检查和三种子正式实验，保存每次命令、日志、参数量及耗时。
 - `scripts/summarize_results.py`：验证 18 次正式运行并汇总均值与标准差。
+- `scripts/make_report_figures.py`：从汇总表及 18 份正式日志绘制方法图与结果图。
 - `tests/`：日期、旋转、时间敏感性、反向传播、数据准备和 ReChorus 集成测试。
 - `results/`：正式结果、原始日志和数据审计；`report/`：中文报告。
 
@@ -38,10 +39,13 @@ $env:PYTHONPATH = 'src;.'
 .venv\Scripts\python.exe scripts/run_cpu_experiments.py --mode smoke
 .venv\Scripts\python.exe scripts/run_cpu_experiments.py --mode full
 .venv\Scripts\python.exe scripts/summarize_results.py
+.venv\Scripts\python.exe scripts/make_report_figures.py
 .venv\Scripts\python.exe scripts/build_report_pdf.py
 ```
 
 `raw-data` 和派生数据都不提交。数据脚本默认固定候选抽样种子 2026；三个模型及训练种子使用每套数据的相同候选集。运行器会跳过已有完整 JSON 记录；重跑某次实验时先移走对应 `results/runs/full/` 文件。
+
+报告的图 1、3、4、5 由绘图脚本生成；图 2 是 `results/logs/full/Grocery_RoTE_99Unique__RoTE__seed0.txt` 在记事本中打开后的真实窗口截图，单次运行示例。截图文件已随仓库提供。
 
 ## 数据与实验协议
 
